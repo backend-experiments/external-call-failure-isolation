@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/experiment
+    username: experiment
+    password: experiment
+  sql.init:
+    mode: always
+logging.level.root: warn
+experiment:
+  device: ${DEVICE:NONE}
+  external-url: ${EXTERNAL_URL:http://localhost:9090}
+  reconcile: ${RECONCILE:false}

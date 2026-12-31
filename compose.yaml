@@ -1,0 +1,35 @@
+services:
+  db:
+    image: mysql:8.4.13
+    command: ["--innodb-buffer-pool-size=256M"]
+    environment:
+      MYSQL_ROOT_PASSWORD: experiment
+      MYSQL_DATABASE: experiment
+      MYSQL_USER: experiment
+      MYSQL_PASSWORD: experiment
+    healthcheck:
+      test: ["CMD", "mysql", "-h127.0.0.1", "-uexperiment", "-pexperiment", "-e", "SELECT 1", "experiment"]
+      interval: 1s
+      retries: 60
+    cpus: 1
+  external:
+    build: ./external
+    ports: ["19090:9090"]
+    cpus: 0.5
+  app:
+    build: .
+    environment:
+      DB_HOST: db
+      EXTERNAL_URL: http://external:9090
+      DEVICE: ${DEVICE:-NONE}
+      RECONCILE: ${RECONCILE:-false}
+    ports: ["18080:8080"]
+    depends_on:
+      db: {condition: service_healthy}
+    cpus: 1.5
+  load:
+    image: grafana/k6:1.8.3
+    profiles: [load]
+    volumes: ["./load:/load:ro", "./runs:/runs"]
+    user: "0"
+    cpus: 1
